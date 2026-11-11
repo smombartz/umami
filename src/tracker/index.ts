@@ -374,12 +374,26 @@ type MetricEntry = PerformanceEntry & {
 
   /* Tracking functions */
 
+  // Fork: skip headless/automated browsers. Umami's server-side isbot() only sees the user
+  // agent, which headless Chrome fakes. 800x600 and large square screens are headless defaults.
+  const isHeadless = () => {
+    const w = window as unknown as Record<string, unknown>;
+    const { width, height } = window.screen || ({} as Screen);
+    return (
+      !!navigator.webdriver ||
+      !!(w._phantom || w.callPhantom || w.__nightmare || w.Cypress) ||
+      (width === 800 && height === 600) ||
+      (width === height && width >= 1000)
+    );
+  };
+
   const trackingDisabled = () =>
     disabled ||
     !website ||
     localStorage?.getItem('umami.disabled') ||
     (domain && !domains.includes(hostname)) ||
-    (dnt && hasDoNotTrack());
+    (dnt && hasDoNotTrack()) ||
+    isHeadless();
 
   const send = async (payload: Payload | null | undefined, type = 'event'): Promise<void> => {
     if (trackingDisabled()) return;
