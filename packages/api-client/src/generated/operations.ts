@@ -2793,6 +2793,14 @@ export const operations = {
     ],
     hasBody: false,
   },
+  getWebsitesOverview: {
+    operationId: 'getWebsitesOverview',
+    method: 'get',
+    path: '/api/websites/overview',
+    pathParams: [],
+    queryParams: ['ids', 'days', 'buckets'],
+    hasBody: false,
+  },
   getWebsiteStats: {
     operationId: 'getWebsiteStats',
     method: 'get',
@@ -4771,6 +4779,17 @@ export abstract class GeneratedUmamiClient {
     options?: RequestOptions,
   ): Promise<OperationOutput<'getWebsiteShares'>> {
     return this.execute('getWebsiteShares', input, options);
+  }
+
+  /**
+   * Get websites overview
+   * `GET /api/websites/overview`
+   */
+  getWebsitesOverview(
+    input: OperationInput<'getWebsitesOverview'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesOverview'>> {
+    return this.execute('getWebsitesOverview', input, options);
   }
 
   /**

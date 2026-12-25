@@ -3,7 +3,7 @@ import { WebsiteNav } from '@/app/(main)/websites/[websiteId]/WebsiteNav';
 import { IconLabel } from '@/components/common/IconLabel';
 import Link from '@/components/common/Link';
 import { useMessages, useNavigation } from '@/components/hooks';
-import { Globe, Grid2x2, LayoutDashboard, LinkIcon } from '@/components/icons';
+import { ChartLine, Globe, Grid2x2, LayoutDashboard, LinkIcon } from '@/components/icons';
 import { MobileMenuButton } from '@/components/input/MobileMenuButton';
 import { UserButton } from '@/components/input/UserButton';
 import { Logo } from '@/components/svg';
@@ -12,12 +12,22 @@ import { SettingsNav } from './settings/SettingsNav';
 
 export function MobileNav() {
   const { t, labels } = useMessages();
-  const { pathname, websiteId, renderUrl } = useNavigation();
+  const { pathname, websiteId, teamId, renderUrl } = useNavigation();
   const isAdmin = pathname.includes('/admin');
   const isSettings = pathname.includes('/settings');
   const isMain = !websiteId && !isAdmin && !isSettings;
 
   const links = [
+    ...(!teamId
+      ? [
+          {
+            id: 'overview',
+            label: t(labels.overview),
+            path: '/overview',
+            icon: <ChartLine />,
+          },
+        ]
+      : []),
     {
       id: 'boards',
       label: t(labels.boards),
@@ -71,9 +81,11 @@ export function MobileNav() {
         }}
       </MobileMenuButton>
       <Row alignItems="center" justifyContent="center" flexGrow={1}>
-        <IconLabel icon={<Logo />} style={{ width: 'auto' }}>
-          <Text weight="bold">umami</Text>
-        </IconLabel>
+        <Link href="/">
+          <IconLabel icon={<Logo />} style={{ width: 'auto' }}>
+            <Text weight="bold">umami</Text>
+          </IconLabel>
+        </Link>
       </Row>
     </Grid>
   );
