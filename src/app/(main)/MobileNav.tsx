@@ -3,7 +3,14 @@ import { WebsiteNav } from '@/app/(main)/websites/[websiteId]/WebsiteNav';
 import { IconLabel } from '@/components/common/IconLabel';
 import Link from '@/components/common/Link';
 import { useMessages, useNavigation } from '@/components/hooks';
-import { ChartLine, Globe, Grid2x2, LayoutDashboard, LinkIcon } from '@/components/icons';
+import {
+  ChartLine,
+  Globe,
+  Grid2x2,
+  LayoutDashboard,
+  LinkIcon,
+  PanelsLeftBottom,
+} from '@/components/icons';
 import { MobileMenuButton } from '@/components/input/MobileMenuButton';
 import { UserButton } from '@/components/input/UserButton';
 import { Logo } from '@/components/svg';
@@ -25,6 +32,12 @@ export function MobileNav() {
             label: t(labels.overview),
             path: '/overview',
             icon: <ChartLine />,
+          },
+          {
+            id: 'dashboard',
+            label: t(labels.dashboard),
+            path: '/dashboard',
+            icon: <PanelsLeftBottom />,
           },
         ]
       : []),
