@@ -3,7 +3,7 @@ import { fromZonedTime } from 'date-fns-tz';
 import { parseDateRange } from '@/lib/date';
 import { canViewBatchWebsites } from '@/permissions/website';
 import { parseRequest, resolvePeriodDateRange } from '@/lib/request';
-import { json } from '@/lib/response';
+import { json, unauthorized } from '@/lib/response';
 import { timezoneParam, withPeriodDateRange } from '@/lib/schema';
 import { getWebsiteListCharts } from '@/queries/sql';
 
@@ -24,6 +24,12 @@ export async function GET(request: Request) {
     return error();
   }
 
+  // Signed-in users only. canViewBatchWebsites accepts any share of a website without checking
+  // which sections it allows, so the share token must never reach it.
+  if (!auth?.user) {
+    return unauthorized();
+  }
+
   const resolvedQuery = resolvePeriodDateRange(query);
   const timezone = resolvedQuery.timezone || 'UTC';
   const defaultRange = parseDateRange('7day', undefined, undefined, timezone);
@@ -35,7 +41,7 @@ export async function GET(request: Request) {
     ? new Date(resolvedQuery.endAt)
     : fromZonedTime(defaultRange.endDate, timezone);
 
-  const websiteIds = await canViewBatchWebsites(auth, query.ids);
+  const websiteIds = await canViewBatchWebsites({ user: auth.user }, query.ids);
 
   const data = await getWebsiteListCharts(websiteIds, {
     startDate,
