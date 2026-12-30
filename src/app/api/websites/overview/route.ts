@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { parseRequest } from '@/lib/request';
-import { json } from '@/lib/response';
+import { json, unauthorized } from '@/lib/response';
 import { canViewBatchWebsites } from '@/permissions/website';
 import { getWebsiteOverview } from '@/queries/sql/getWebsiteOverview';
 
@@ -27,7 +27,13 @@ export async function GET(request: Request) {
     return error();
   }
 
-  const websiteIds = await canViewBatchWebsites(auth, query.ids);
+  // Signed-in users only. canViewBatchWebsites accepts any share of a website without checking
+  // which sections it allows, so the share token must never reach it.
+  if (!auth?.user) {
+    return unauthorized();
+  }
+
+  const websiteIds = await canViewBatchWebsites({ user: auth.user }, query.ids);
   const endDate = new Date();
   const startDate = new Date(endDate.getTime() - query.days * DAY_MS);
 

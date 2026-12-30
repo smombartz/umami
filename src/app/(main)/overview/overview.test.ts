@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { formatOverview } from '@/queries/sql/getWebsiteOverview';
 import { buildOverview } from './overview';
+
+vi.mock('@/lib/prisma', () => ({ default: {} }));
 
 const NOW = Date.parse('2026-12-25T12:00:00Z');
 const site = (id: string, createdAt = '2026-01-01T00:00:00Z') => ({
