@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npx --yes pnpm@12.3.4 install --frozen-lockfile"
+  "installCommand": "npx --yes pnpm@12.3.4 install --frozen-lockfile",
+  "schedules": {
+    "weekly-slack-update": {
+      "schedule": "0 9 * * 1",
+      "timezone": "Europe/Malta",
+      "path": "/weekly-update",
+      "requestMethod": "GET"
+    }
+  }
 }

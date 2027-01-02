@@ -9,8 +9,8 @@ const WEEKS = 12;
 // A usual week is the median of this many weeks before the reported one
 const USUAL_WEEKS = 4;
 // Below this, a handful of visitors looks like a big swing
-const MIN_VISITORS = 10;
-const MIN_CHANGE = 25;
+export const MIN_VISITORS = 10;
+export const MIN_CHANGE = 25;
 
 const TRENDS = ['up', 'new', 'down', 'steady'] as const;
 
