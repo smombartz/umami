@@ -43,6 +43,8 @@ export function TrendChart({
           borderWidth: 2,
           pointRadius: isSinglePoint ? 3 : 0,
           pointHoverRadius: 4,
+          // Let lines and dots at 0 or at the right edge show whole
+          clip: 6,
           segment: {
             borderDash: ({ p1DataIndex }: { p1DataIndex: number }) =>
               p1DataIndex === lastIndex ? [4, 4] : undefined,
@@ -55,6 +57,7 @@ export function TrendChart({
   const chartOptions: any = useMemo(
     () => ({
       interaction: { mode: 'index', intersect: false },
+      layout: { padding: { right: 6 } },
       plugins: {
         // The page already says these are visitors, so Chart must not add a legend
         legend: { display: false, labels: { generateLabels: () => [] } },
