@@ -24,7 +24,7 @@ const SHAPES: Record<TrendPeriod, { unit: 'day' | 'week'; count: number }> = {
 
 // Dates are moved as plain calendar dates, so neither clock changes nor the server's own
 // timezone can shift them.
-function addDays(date: string, days: number) {
+export function addDays(date: string, days: number) {
   return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
