@@ -26,7 +26,7 @@ const PERIODS: { id: TrendPeriod; label: string }[] = [
 export function TrendsPage() {
   const { t, labels } = useMessages();
   const { timezone, canonicalizeTimezone } = useTimezone();
-  const [period, setPeriod] = useState<TrendPeriod>('month');
+  const [period, setPeriod] = useState<TrendPeriod>('year');
 
   // includeTeams adds websites owned by teams the user owns or manages
   const websitesQuery = useUserWebsitesQuery({}, { pageSize: MAX_WEBSITES, includeTeams: true });
