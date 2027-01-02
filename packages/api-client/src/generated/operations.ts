@@ -3224,6 +3224,14 @@ export const operations = {
     ],
     hasBody: false,
   },
+  getWebsitesTrends: {
+    operationId: 'getWebsitesTrends',
+    method: 'get',
+    path: '/api/websites/trends',
+    pathParams: [],
+    queryParams: ['ids', 'period', 'timezone'],
+    hasBody: false,
+  },
   getWebsiteUtmMetrics: {
     operationId: 'getWebsiteUtmMetrics',
     method: 'get',
@@ -5368,6 +5376,17 @@ export abstract class GeneratedUmamiClient {
     options?: RequestOptions,
   ): Promise<OperationOutput<'getWebsiteStats'>> {
     return this.execute('getWebsiteStats', input, options);
+  }
+
+  /**
+   * Get websites trends
+   * `GET /api/websites/trends`
+   */
+  getWebsitesTrends(
+    input: OperationInput<'getWebsitesTrends'>,
+    options?: RequestOptions,
+  ): Promise<OperationOutput<'getWebsitesTrends'>> {
+    return this.execute('getWebsitesTrends', input, options);
   }
 
   /**
