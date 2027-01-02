@@ -81,7 +81,7 @@ export function OverviewPage() {
   );
 }
 
-function Change({ value }: { value: number | null }) {
+export function Change({ value }: { value: number | null }) {
   if (!value) {
     return <span className={`${styles.change} ${styles.flat}`}>{value === null ? '–' : '0%'}</span>;
   }

@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LinkIcon,
   PanelsLeftBottom,
+  TrendingUp,
 } from '@/components/icons';
 import { MobileMenuButton } from '@/components/input/MobileMenuButton';
 import { UserButton } from '@/components/input/UserButton';
@@ -32,6 +33,12 @@ export function MobileNav() {
             label: t(labels.overview),
             path: '/overview',
             icon: <ChartLine />,
+          },
+          {
+            id: 'trends',
+            label: 'Trends',
+            path: '/trends',
+            icon: <TrendingUp />,
           },
           {
             id: 'dashboard',

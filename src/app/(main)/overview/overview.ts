@@ -20,7 +20,7 @@ export interface OverviewSite extends WebsiteOverviewData {
   change: number | null;
 }
 
-function getChange(visitors: number, previous: number) {
+export function getChange(visitors: number, previous: number) {
   return previous > 0 ? Math.round(((visitors - previous) / previous) * 100) : null;
 }
 

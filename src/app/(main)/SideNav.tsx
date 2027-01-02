@@ -24,6 +24,7 @@ import {
   LinkIcon,
   PanelLeft,
   PanelsLeftBottom,
+  TrendingUp,
 } from '@/components/icons';
 import { UserButton } from '@/components/input/UserButton';
 import { Logo } from '@/components/svg';
@@ -41,6 +42,12 @@ export function SideNav(props: any) {
             label: t(labels.overview),
             path: '/overview',
             icon: <ChartLine />,
+          },
+          {
+            id: 'trends',
+            label: 'Trends',
+            path: '/trends',
+            icon: <TrendingUp />,
           },
           {
             id: 'dashboard',
