@@ -31,11 +31,17 @@ function getHeadline({ visitors, change }: WeeklyReport) {
   return `${emoji} ${count}, ${Math.abs(change)}% ${change > 0 ? 'above' : 'below'} usual`;
 }
 
+export function formatDay(date: string) {
+  return new Date(date).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 /** Such as "Dec 21–27" or "Dec 28 – Jan 3" */
-export function formatWeek(week: string) {
-  const format = (date: string) =>
-    new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  const [start, end] = [format(week), format(addDays(week, 6))];
+function formatWeek(week: string) {
+  const [start, end] = [formatDay(week), formatDay(addDays(week, 6))];
   const [month, day] = end.split(' ');
 
   return start.startsWith(month) ? `${start}–${day}` : `${start} – ${end}`;
@@ -65,7 +71,10 @@ export function buildMessage(
   const small = report.small.map(
     site => `${link(site)} ${site.visitors}${site.trend === 'new' ? ' (new)' : ''}`,
   );
-  const silent = report.silent.map(site => `${link(site)} (usually ${formatNumber(site.usual)})`);
+  const silent = report.silent.map(
+    site =>
+      `${link(site)} (${site.trend === 'new' ? 'new' : `usually ${formatNumber(site.usual)}`})`,
+  );
   const rest = [
     small.length && `*Under ${MIN_VISITORS} visitors:* ${small.join(', ')}`,
     silent.length && `*No visitors:* ${silent.join(', ')}`,

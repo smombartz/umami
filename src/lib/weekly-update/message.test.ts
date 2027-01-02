@@ -89,7 +89,10 @@ it('puts small and silent sites on one line each', () => {
         site('a.com', { visitors: 8 }),
         site('b.com', { visitors: 4, usual: null, trend: 'new' }),
       ],
-      silent: [site('c.com', { visitors: 0, usual: 8.5 })],
+      silent: [
+        site('c.com', { visitors: 0, usual: 8.5 }),
+        site('d.com', { visitors: 0, usual: null, trend: 'new' }),
+      ],
     }),
   );
 
@@ -97,7 +100,7 @@ it('puts small and silent sites on one line each', () => {
     '*Under 10 visitors:* <https://umami.example.com/websites/id-a.com|a.com> 8, <https://umami.example.com/websites/id-b.com|b.com> 4 (new)',
   );
   expect(text).toContain(
-    '*No visitors:* <https://umami.example.com/websites/id-c.com|c.com> (usually 9)',
+    '*No visitors:* <https://umami.example.com/websites/id-c.com|c.com> (usually 9), <https://umami.example.com/websites/id-d.com|d.com> (new)',
   );
 });
 

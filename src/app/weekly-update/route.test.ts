@@ -116,6 +116,33 @@ it('posts without the image when it cannot be reached', async () => {
   expect(getTypes()).not.toContain('image');
 });
 
+it('posts again without the image when Slack refuses it', async () => {
+  const answers = [new Response('invalid_blocks', { status: 400 }), new Response('ok')];
+  slack = () => answers.shift();
+
+  const response = await get('Bearer cron-secret');
+
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ hasImage: false });
+  expect(getPosts()).toHaveLength(2);
+  expect(getPosts()[1].body.blocks.map(({ type }) => type)).not.toContain('image');
+});
+
+it.each([
+  ['fails', () => new Response('', { status: 500 })],
+  [
+    'does not answer',
+    () => {
+      throw new Error('timeout');
+    },
+  ],
+])('does not risk posting twice when Slack %s', async (_, respond) => {
+  slack = respond;
+
+  expect((await get('Bearer cron-secret')).status).toBe(500);
+  expect(getPosts()).toHaveLength(1);
+});
+
 it('asks for no image when no site has a graph', async () => {
   vi.mocked(loadReport).mockResolvedValue({ ...report, sites: [] });
 

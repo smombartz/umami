@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { loadReport } from '@/lib/weekly-update/data';
 import { signWeek } from '@/lib/weekly-update/sign';
 import { GET } from './route';
+import { getGraphSites } from './WeeklyImage';
 
 vi.mock('@/lib/weekly-update/data', () => ({ loadReport: vi.fn() }));
 
@@ -81,6 +82,12 @@ it('draws new sites, sites that were at zero, and flat lines', async () => {
     site([0, 10], { trend: 'up', usual: 0, change: null }),
     site([12, 0], { trend: 'down', usual: 12, change: -100 }),
   ]);
+});
+
+it('draws the 8 busiest sites, busiest first', () => {
+  const sites = [3, 9, 1, 7, 5, 8, 2, 6, 4].map(visitors => site([visitors]));
+
+  expect(getGraphSites(sites).map(({ visitors }) => visitors)).toEqual([9, 8, 7, 6, 5, 4, 3, 2]);
 });
 
 it('has nothing to draw without sites', async () => {

@@ -101,6 +101,23 @@ describe('buildReport', () => {
     expect(silent.map(({ id }) => id)).toEqual(['went-silent']);
   });
 
+  it('names a new site that had visitors before and then none', () => {
+    const { silent } = build([
+      { id: 'stopped', values: weeks([0, 50, 80, 90], 0), createdAt: '2026-12-02T12:00:00Z' },
+      { id: 'not-started', values: weeks([0, 0, 0, 0], 0), createdAt: '2026-12-02T12:00:00Z' },
+    ]);
+
+    expect(silent.map(({ id }) => id)).toEqual(['stopped']);
+  });
+
+  it('treats a site without a creation date as an old one', () => {
+    const { sites } = buildReport([{ id: 'a', name: 'a', createdAt: null }], dates, {
+      a: { visitors: 0, previous: 0, values: weeks([20, 20, 20, 20], 20) },
+    });
+
+    expect(sites[0]).toMatchObject({ trend: 'steady', usual: 20 });
+  });
+
   it('calls a site new until it has four full weeks to compare with', () => {
     const values = weeks([5, 30, 30, 30], 30);
     const { sites } = build([

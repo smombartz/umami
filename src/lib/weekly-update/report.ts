@@ -36,7 +36,7 @@ export interface WeeklyReport {
   /** sites with enough visitors to judge */
   sites: ReportSite[];
   small: ReportSite[];
-  /** small sites that usually have visitors, but had none */
+  /** small sites that had visitors before, but none in the reported week */
   silent: ReportSite[];
 }
 
@@ -88,7 +88,7 @@ function getTrend({ visitors, change }: { visitors: number; change: number | nul
 }
 
 export function buildReport(
-  websites: { id: string; name: string; createdAt: string | Date }[],
+  websites: { id: string; name: string; createdAt: string | Date | null }[],
   dates: string[],
   data: Record<string, WebsiteTrendData>,
 ): WeeklyReport {
@@ -98,7 +98,7 @@ export function buildReport(
     .map(({ id, name, createdAt }, index): ReportSite => {
       const values = weeks[index];
       const stats = compare(values);
-      const addedOn = formatInTimeZone(createdAt, TIMEZONE, 'yyyy-MM-dd');
+      const addedOn = formatInTimeZone(createdAt ?? 0, TIMEZONE, 'yyyy-MM-dd');
       const isNew = addedOn > dates.at(-USUAL_WEEKS - 1);
       // The week the site was added in, or its first visit if that is older
       const firstVisit = values.findIndex(value => value > 0);
@@ -123,6 +123,11 @@ export function buildReport(
     ...compare(dates.map((_, week) => weeks.reduce((sum, values) => sum + values[week], 0))),
     sites: TRENDS.flatMap(trend => sites.filter(site => site.trend === trend && isBig(site))),
     small: sites.filter(site => !isBig(site) && site.visitors > 0),
-    silent: sites.filter(site => !isBig(site) && site.visitors === 0 && site.usual > 0),
+    silent: sites.filter(
+      site =>
+        !isBig(site) &&
+        site.visitors === 0 &&
+        (site.trend === 'new' ? site.values.some(value => value > 0) : site.usual > 0),
+    ),
   };
 }

@@ -1,4 +1,5 @@
-import { formatWeek } from '@/lib/weekly-update/message';
+import { addDays } from '@/lib/trends';
+import { formatDay } from '@/lib/weekly-update/message';
 import type { ReportSite } from '@/lib/weekly-update/report';
 
 const MAX_SITES = 8;
@@ -18,8 +19,13 @@ const ARROWS = {
   down: { color: '#d03232', path: 'M0 0h22L11 20z' },
 };
 
+/** The sites that get a graph, busiest first */
+export function getGraphSites(sites: ReportSite[]) {
+  return [...sites].sort((a, b) => b.visitors - a.visitors).slice(0, MAX_SITES);
+}
+
 export function getImageSize(sites: ReportSite[]) {
-  const rows = Math.ceil(Math.min(sites.length, MAX_SITES) / 2);
+  const rows = Math.ceil(getGraphSites(sites).length / 2);
 
   return { width: WIDTH, height: 2 * PADDING + rows * ROW_HEIGHT + FOOTER_HEIGHT };
 }
@@ -99,14 +105,14 @@ export function WeeklyImage({ sites, dates }: { sites: ReportSite[]; dates: stri
       }}
     >
       <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: GAP }}>
-        {sites.slice(0, MAX_SITES).map(site => (
+        {getGraphSites(sites).map(site => (
           <div key={site.id} style={{ display: 'flex', height: ROW_HEIGHT }}>
             <Site {...site} />
           </div>
         ))}
       </div>
       <div style={{ fontSize: 26, color: '#666666' }}>
-        {`Visitors per week, last ${dates.length} weeks to ${formatWeek(dates.at(-1))}. Dotted line = usual week.`}
+        {`Visitors per week, ${formatDay(dates[0])} – ${formatDay(addDays(dates.at(-1), 6))}. Dotted line = usual week. Each graph has its own scale.`}
       </div>
     </div>
   );

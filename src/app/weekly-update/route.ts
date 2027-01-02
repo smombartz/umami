@@ -16,6 +16,16 @@ async function isReachable(url: string) {
   }
 }
 
+// Errors from fetch can contain the webhook's address, which is a secret: never log them
+function post(webhook: string, message: ReturnType<typeof buildMessage>) {
+  return fetch(webhook, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(message),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch(() => null);
+}
+
 /** Posts last week's numbers to Slack. Called by the schedule in vercel.json. */
 export async function GET(request: Request) {
   const { CRON_SECRET, SLACK_WEBHOOK_URL } = process.env;
@@ -35,19 +45,17 @@ export async function GET(request: Request) {
   const report = await loadReport(week);
   const query = new URLSearchParams({ week, signature: signWeek(week) });
   const imageUrl = `${BASE_URL}/weekly-update/image?${query}`;
-  const hasImage = report.sites.length > 0 && (await isReachable(imageUrl));
-  const message = buildMessage(report, {
-    baseUrl: BASE_URL,
-    imageUrl: hasImage ? imageUrl : undefined,
-  });
+  let hasImage = report.sites.length > 0 && (await isReachable(imageUrl));
+  let response = await post(
+    SLACK_WEBHOOK_URL,
+    buildMessage(report, { baseUrl: BASE_URL, imageUrl: hasImage ? imageUrl : undefined }),
+  );
 
-  // Errors from fetch can contain the webhook's address, which is a secret: never log them
-  const response = await fetch(SLACK_WEBHOOK_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(message),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  }).catch(() => null);
+  // A 4xx means Slack posted nothing, perhaps because it couldn't load the image itself
+  if (hasImage && response?.status >= 400 && response.status < 500) {
+    hasImage = false;
+    response = await post(SLACK_WEBHOOK_URL, buildMessage(report, { baseUrl: BASE_URL }));
+  }
 
   if (!response?.ok) {
     const reason = response ? `${response.status} ${await response.text()}` : 'no response';
